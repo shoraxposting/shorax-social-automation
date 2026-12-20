@@ -60,7 +60,10 @@ SETUP (one time, about 5 minutes):
     <h1>Sign in</h1>
     <label for="email">Your email</label>
     <input id="email" type="email" placeholder="you@example.com">
-    <button id="loginBtn">Send login link</button>
+    <label for="password">Password</label>
+    <input id="password" type="password">
+    <button id="loginBtn">Sign in</button>
+    <button id="magicBtn" style="background:#fff;color:var(--ink);border:1px solid var(--line)">Email me a login link instead</button>
     <div class="msg" id="loginMsg"></div>
   </section>
 
@@ -139,7 +142,15 @@ function showApp() {
 
 $("loginBtn").onclick = async () => {
   const email = $("email").value.trim();
-  if (!email) return;
+  const password = $("password").value;
+  if (!email || !password) return $("loginMsg").textContent = "Enter email and password.";
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  $("loginMsg").textContent = error ? error.message : "Signed in.";
+};
+
+$("magicBtn").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!email) return $("loginMsg").textContent = "Enter your email first.";
   const { error } = await sb.auth.signInWithOtp({
     email, options: { emailRedirectTo: location.href }
   });
